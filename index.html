@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Salaty First – Master HTML v2</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: #022c22;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #022c22;
+    }
+
+    .app-shell {
+      background: #ecfdf5;
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ANIMATIONS */
+
+    .fade-in {
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    .slide-in {
+      animation: slideIn 0.35s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(12px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes pulseHighlight {
+      0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.6); }
+      70% { box-shadow: 0 0 0 10px rgba(22, 163, 74, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+    }
+
+    .pulse-next {
+      animation: pulseHighlight 1.2s ease-out;
+    }
+
+    @keyframes dotBurst {
+      0% { transform: translate(0, 0) scale(0.4); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0; }
+    }
+
+    .celebration-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #22c55e;
+      pointer-events: none;
+      animation: dotBurst 0.7s ease-out forwards;
+      z-index: 50;
+    }
+
+    /* HEADER */
+
+    .app-header {
+      background: linear-gradient(135deg, #065f46, #0f766e);
+      color: #ecfdf5;
+      padding: 18px 18px 26px;
+      border-radius: 0 0 24px 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-location {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .header-city {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .header-date {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .header-next {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.85rem;
+    }
+
+    .next-label {
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    .next-name {
+      font-weight: 700;
+    }
+
+    .next-time {
+      font-size: 0.9rem;
+    }
+
+    .next-countdown {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.85rem;
+    }
+
+    /* MAIN */
+
+    main {
+      flex: 1;
+      padding: 16px 16px 72px;
+      position: relative;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .active-screen {
+      display: block;
+    }
+
+    .section-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 10px;
+      margin-top: 4px;
+      color: #064e3b;
+    }
+
+    /* PRAYER GRID */
+
+    .prayer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .prayer-card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 14px 12px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      aspect-ratio: 1 / 1;
+      border: 2px solid transparent;
+      transition: border 0.1s ease, transform 0.1s ease;
+    }
+
+    .prayer-card:active {
+      transform: scale(0.98);
+    }
+
+    .prayer-name {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .en-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #064e3b;
+    }
+
+    .ar-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #022c22;
+    }
+
+    .prayer-time {
+      font-size: 1.3rem;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .next-widget {
+      background: #022c22;
+      color: #ecfdf5;
+    }
+
+    .next-widget .en-label,
+    .next-widget .ar-label {
+      color: #a7f3d0;
+    }
+
+    .next-widget-body {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .next-widget-line strong {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    /* FEATURE GRID */
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .feature-tile {
+      border: none;
+      outline: none;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 14px 10px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .feature-tile:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .feature-icon {
+      font-size: 1.6rem;
+    }
+
+    .feature-quran {
+      color: #16a34a;
+    }
+
+    .feature-hadith {
+      color: #dc2626;
+    }
+
+    .feature-qibla {
+      color: #2563eb;
+    }
+
+    .feature-tasbeeh {
+      color: #f97316;
+    }
+
+    .feature-settings {
+      color: #0f766e;
+    }
+
+    .feature-label {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #022c22;
+    }
+
+    /* SCREEN HEADERS */
+
+    .screen-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .screen-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #064e3b;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .back-btn {
+      border: none;
+      background: #d1fae5;
+      color: #064e3b;
+      border-radius: 999px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: transform 0.08s ease, background 0.08s ease;
+    }
+
+    .back-btn:active {
+      transform: scale(0.96);
+      background: #a7f3d0;
+    }
+
+    .screen-note {
+      font-size: 0.95rem;
+      color: #065f46;
+      background: #ecfdf5;
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    /* TASBEEH */
+
+    .tasbeeh-wrapper {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+
+    .tasbeeh-count-label {
+      font-size: 0.9rem;
+      color: #064e3b;
+    }
+
+    .tasbeeh-count {
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: #022c22;
+    }
+
+    .tasbeeh-btn {
+      border: none;
+      background: #16a34a;
+      color: #ecfdf5;
+      border-radius: 999px;
+      padding: 12px 32px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      box-shadow: 0 6px 14px rgba(22, 163, 74, 0.4);
+    }
+
+    .tasbeeh-btn:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 3px 8px rgba(22, 163, 74, 0.4);
+    }
+
+    .tasbeeh-reset {
+      border: none;
+      background: #fee2e2;
+      color: #b91c1c;
+      border-radius: 999px;
+      padding: 8px 20px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+
+    .tasbeeh-reset:active {
+      transform: scale(0.97);
+    }
+
+    /* SETTINGS */
+
+    .settings-section {
+      margin-top: 10px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 14px 12px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .settings-label {
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #064e3b;
+    }
+
+    .language-toggle {
+      display: flex;
+      background: #ecfdf5;
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .lang-option {
+      flex: 1;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 0;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: transparent;
+      color: #064e3b;
+      font-weight: 500;
+      transition: background 0.1s ease, color 0.1s ease, transform 0.08s ease;
+    }
+
+    .lang-option.active {
+      background: #16a34a;
+      color: #ecfdf5;
+      font-weight: 700;
+      transform: scale(1.02);
+    }
+
+    .settings-subtext {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+
+    .settings-icon {
+      font-size: 1.1rem;
+    }
+
+    /* BOTTOM NAV */
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.12);
+      padding: 8px 10px 10px;
+      display: flex;
+      justify-content: space-around;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: #6b7280;
+      transition: background 0.1s ease, color 0.1s ease, transform 0.08s ease;
+    }
+
+    .nav-btn span:first-child {
+      font-size: 1.1rem;
+    }
+
+    .nav-btn.active {
+      background: #ecfdf5;
+      color: #065f46;
+      font-weight: 600;
+      transform: translateY(-1px);
+    }
+
+    /* QURAN LIST */
+
+    .quran-list {
+      margin-top: 8px;
+      max-height: calc(100vh - 190px);
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .surah-item {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 10px 10px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+      font-size: 0.9rem;
+    }
+
+    .surah-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .surah-number {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #065f46;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .surah-names {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .surah-en {
+      font-weight: 600;
+      color: #022c22;
+    }
+
+    .surah-ar {
+      font-weight: 700;
+      color: #064e3b;
+      font-size: 0.9rem;
+    }
+
+    .surah-right {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    /* HADITH */
+
+    .hadith-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 12px 12px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+      margin-top: 6px;
+    }
+
+    .hadith-ar {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #022c22;
+      margin-bottom: 6px;
+      direction: rtl;
+    }
+
+    .hadith-en {
+      font-size: 0.85rem;
+      color: #374151;
+      margin-bottom: 8px;
+    }
+
+    .hadith-ref {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    .hadith-actions {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .hadith-refresh-btn {
+      border: none;
+      background: #16a34a;
+      color: #ecfdf5;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* COMPASS */
+
+    .compass-wrapper {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .compass-circle {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      border: 6px solid #d1fae5;
+      background: radial-gradient(circle at center, #ecfdf5 0, #d1fae5 40%, #a7f3d0 100%);
+      position: relative;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    .compass-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #022c22;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 0 4px rgba(6, 95, 70, 0.4);
+    }
+
+    .compass-arrow {
+      position: absolute;
+      width: 4px;
+      height: 80px;
+      background: #ef4444;
+      top: 50%;
+      left: 50%;
+      transform-origin: bottom center;
+      transform: translate(-50%, -100%) rotate(0deg);
+      border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(239, 68, 68, 0.6);
+    }
+
+    .compass-arrow::after {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-bottom: 12px solid #ef4444;
+    }
+
+    .compass-label {
+      position: absolute;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #064e3b;
+    }
+
+    .compass-label.n { top: 6px; left: 50%; transform: translateX(-50%); }
+    .compass-label.s { bottom: 6px; left: 50%; transform: translateX(-50%); }
+    .compass-label.e { right: 6px; top: 50%; transform: translateY(-50%); }
+    .compass-label.w { left: 6px; top: 50%; transform: translateY(-50%); }
+
+    .compass-status {
+      font-size: 0.85rem;
+      color: #065f46;
+      text-align: center;
+      padding: 0 8px;
+    }
+
+    .compass-btn {
+      border: none;
+      background: #0ea5e9;
+      color: #ecfdf5;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- HEADER -->
+    <header class="app-header fade-in">
+      <div class="header-top">
+        <div class="header-location">
+          <span class="header-city" id="city-name">Riyadh, Saudi Arabia</span>
+          <span class="header-date" id="today-date"></span>
+        </div>
+        <div class="header-next">
+          <span class="next-label" data-i18n="nextPrayerLabel">Next Prayer</span>
+          <span class="next-name" id="next-prayer-name">Fajr</span>
+          <span class="next-time" id="next-prayer-time">05:33</span>
+          <span class="next-countdown" id="next-prayer-countdown">00:00:00</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main>
+      <!-- HOME SCREEN -->
+      <section id="screen-home" class="screen active-screen fade-in">
+        <div class="section-title" data-i18n="todayPrayers">Today’s Prayers</div>
+
+        <div class="prayer-grid">
+          <div class="prayer-card" id="card-fajr">
+            <div class="prayer-name">
+              <span class="en-label" data-i18n="fajrEn">Fajr</span>
+              <span class="ar-label" data-i18n="fajrAr">الفجر</span>
+            </div>
+            <div class="prayer-time" id="time-fajr">--:--</div>
+          </div>
+
+          <div class="prayer-card" id="card-dhuhr">
+            <div class="prayer-name">
+              <span class="en-label" data-i18n="dhuhrEn">Dhuhr</span>
+              <span class="ar-label" data-i18n="dhuhrAr">الظهر</span>
+            </div>
+            <div class="prayer-time" id="time-dhuhr">--:--</div>
+          </div>
+
+          <div class="prayer-card" id="card-asr">
+            <div class="prayer-name">
+              <span class="en-label" data-i18n="asrEn">Asr</span>
+              <span class="ar-label" data-i18n="asrAr">العصر</span>
+            </div>
+            <div class="prayer-time" id="time-asr">--:--</div>
+          </div>
+
+          <div class="prayer-card" id="card-maghrib">
+            <div class="prayer-name">
+              <span class="en-label" data-i18n="maghribEn">Maghrib</span>
+              <span class="ar-label" data-i18n="maghribAr">المغرب</span>
+            </div>
+            <div class="prayer-time" id="time-maghrib">--:--</div>
+          </div>
+
+          <div class="prayer-card" id="card-isha">
+            <div class="prayer-name">
+              <span class="en-label" data-i18n="ishaEn">Isha</span>
+              <span class="ar-label" data-i18n="ishaAr">العشاء</span>
+            </div>
+            <div class="prayer-time" id="time-isha">--:--</div>
+          </div>
+
+          <!-- NEXT PRAYER WIDGET -->
+          <div class="prayer-card next-widget" id="next-widget-card">
+            <div class="prayer-name">
+              <span class="en-label" data-i18n="nextPrayerLabel">Next Prayer</span>
+              <span class="ar-label" data-i18n="nextPrayerLabelAr">الصلاة القادمة</span>
+            </div>
+            <div class="next-widget-body">
+              <div class="next-widget-line">
+                <span data-i18n="nextPrayerName">Next</span>:
+                <strong id="next-prayer-name-card">Fajr</strong>
+              </div>
+              <div class="next-widget-line">
+                <span data-i18n="nextPrayerAt">At</span>:
+                <strong id="next-prayer-time-card">05:33</strong>
+              </div>
+              <div class="next-widget-line">
+                <span data-i18n="startsIn">Starts in</span>:
+                <strong id="next-prayer-countdown-card">00:00:00</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FEATURE GRID -->
+        <div class="section-title" data-i18n="featuresTitle">Features</div>
+        <div class="feature-grid">
+          <button class="feature-tile" data-screen-target="screen-quran">
+            <div class="feature-icon feature-quran">📖</div>
+            <div class="feature-label" data-i18n="quran">Quran</div>
+          </button>
+
+          <button class="feature-tile" data-screen-target="screen-hadith">
+            <div class="feature-icon feature-hadith">❤️</div>
+            <div class="feature-label" data-i18n="hadith">Hadith</div>
+          </button>
+
+          <button class="feature-tile" data-screen-target="screen-qibla">
+            <div class="feature-icon feature-qibla">🧭</div>
+            <div class="feature-label" data-i18n="qibla">Qibla</div>
+          </button>
+
+          <button class="feature-tile" data-screen-target="screen-tasbeeh">
+            <div class="feature-icon feature-tasbeeh">⏱️</div>
+            <div class="feature-label" data-i18n="tasbeeh">Tasbeeh</div>
+          </button>
+
+          <button class="feature-tile" data-screen-target="screen-settings">
+            <div class="feature-icon feature-settings">⚙️</div>
+            <div class="feature-label" data-i18n="settings">Settings</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- QURAN SCREEN -->
+      <section id="screen-quran" class="screen">
+        <div class="screen-header">
+          <button class="back-btn" data-screen-target="screen-home">←</button>
+          <h2 data-i18n="quran">Quran</h2>
+        </div>
+        <div class="quran-list" id="quran-list"></div>
+      </section>
+
+      <!-- HADITH SCREEN -->
+      <section id="screen-hadith" class="screen">
+        <div class="screen-header">
+          <button class="back-btn" data-screen-target="screen-home">←</button>
+          <h2 data-i18n="hadith">Hadith</h2>
+        </div>
+        <div class="hadith-card" id="hadith-card">
+          <div class="hadith-ar" id="hadith-ar"></div>
+          <div class="hadith-en" id="hadith-en"></div>
+          <div class="hadith-ref" id="hadith-ref"></div>
+          <div class="hadith-actions">
+            <button class="hadith-refresh-btn" id="hadith-refresh">
+              🔄 <span data-i18n="newHadith">New hadith</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- QIBLA / COMPASS SCREEN -->
+      <section id="screen-qibla" class="screen">
+        <div class="screen-header">
+          <button class="back-btn" data-screen-target="screen-home">←</button>
+          <h2 data-i18n="qibla">Qibla</h2>
+        </div>
+        <div class="compass-wrapper">
+          <div class="compass-circle" id="compass-circle">
+            <div class="compass-label n">N</div>
+            <div class="compass-label s">S</div>
+            <div class="compass-label e">E</div>
+            <div class="compass-label w">W</div>
+            <div class="compass-arrow" id="compass-arrow"></div>
+            <div class="compass-center"></div>
+          </div>
+          <div class="compass-status" id="compass-status">
+            Allow motion/compass permission on your phone to enable Qibla direction.
+          </div>
+          <button class="compass-btn" id="compass-permission-btn">
+            🧭 Enable Compass
+          </button>
+        </div>
+      </section>
+
+      <!-- TASBEEH SCREEN -->
+      <section id="screen-tasbeeh" class="screen">
+        <div class="screen-header">
+          <button class="back-btn" data-screen-target="screen-home">←</button>
+          <h2 data-i18n="tasbeeh">Tasbeeh</h2>
+        </div>
+        <div class="tasbeeh-wrapper" id="tasbeeh-wrapper">
+          <div class="tasbeeh-count-label" data-i18n="currentCount">Current Count</div>
+          <div class="tasbeeh-count" id="tasbeeh-count">0</div>
+          <button class="tasbeeh-btn" id="tasbeeh-tap" data-i18n="tapToAdd">
+            Tap to add
+          </button>
+          <button class="tasbeeh-reset" id="tasbeeh-reset" data-i18n="reset">
+            Reset
+          </button>
+        </div>
+      </section>
+
+      <!-- SETTINGS SCREEN -->
+      <section id="screen-settings" class="screen">
+        <div class="screen-header">
+          <button class="back-btn" data-screen-target="screen-home">←</button>
+          <h2>
+            <span class="settings-icon">⚙️</span>
+            <span data-i18n="settings">Settings</span>
+          </h2>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-label" data-i18n="language">Language</div>
+          <div class="language-toggle" id="language-toggle">
+            <button class="lang-option" data-lang="en">English</button>
+            <button class="lang-option" data-lang="ar">العربية</button>
+          </div>
+          <div class="settings-subtext" id="settings-more-text">
+            More coming soon
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-screen-target="screen-home">
+        <span>🏠</span>
+        <span data-i18n="home">Home</span>
+      </button>
+      <button class="nav-btn" data-screen-target="screen-quran">
+        <span>📖</span>
+        <span data-i18n="quran">Quran</span>
+      </button>
+      <button class="nav-btn" data-screen-target="screen-settings">
+        <span>⚙️</span>
+        <span data-i18n="settings">Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    // ---------- BASIC STATE ----------
+    const prayerTimesToday = {
+      fajr: "05:33",
+      dhuhr: "12:02",
+      asr: "15:05",
+      maghrib: "17:26",
+      isha: "18:32"
+    };
+
+    let currentLang = localStorage.getItem("salaty_lang") || "en";
+    let countdownInterval = null;
+
+    // ---------- TRANSLATIONS ----------
+    const translations = {
+      en: {
+        nextPrayerLabel: "Next Prayer",
+        nextPrayerLabelAr: "Next Prayer",
+        nextPrayerName: "Next",
+        nextPrayerAt: "At",
+        startsIn: "Starts in",
+        todayPrayers: "Today’s Prayers",
+        featuresTitle: "Features",
+        quran: "Quran",
+        hadith: "Hadith",
+        qibla: "Qibla",
+        tasbeeh: "Tasbeeh",
+        settings: "Settings",
+        home: "Home",
+        language: "Language",
+        currentCount: "Current Count",
+        tapToAdd: "Tap to add",
+        reset: "Reset",
+        quranComingSoon: "Full Quran experience coming soon, inshaAllah.",
+        hadithComingSoon: "Daily hadith and collections coming soon.",
+        qiblaComingSoon: "Qibla direction and compass coming soon.",
+        moreComingSoon: "More coming soon",
+        newHadith: "New hadith",
+        fajrEn: "Fajr",
+        fajrAr: "الفجر",
+        dhuhrEn: "Dhuhr",
+        dhuhrAr: "الظهر",
+        asrEn: "Asr",
+        asrAr: "العصر",
+        maghribEn: "Maghrib",
+        maghribAr: "المغرب",
+        ishaEn: "Isha",
+        ishaAr: "العشاء"
+      },
+      ar: {
+        nextPrayerLabel: "الصلاة القادمة",
+        nextPrayerLabelAr: "الصلاة القادمة",
+        nextPrayerName: "الصلاة",
+        nextPrayerAt: "الوقت",
+        startsIn: "تبدأ بعد",
+        todayPrayers: "صلوات اليوم",
+        featuresTitle: "الميزات",
+        quran: "القرآن الكريم",
+        hadith: "الحديث الشريف",
+        qibla: "القبلة",
+        tasbeeh: "المسبحة",
+        settings: "الإعدادات",
+        home: "الرئيسية",
+        language: "اللغة",
+        currentCount: "العدد الحالي",
+        tapToAdd: "اضغط للزيادة",
+        reset: "إعادة التعيين",
+        quranComingSoon: "تجربة القرآن الكاملة قريباً بإذن الله.",
+        hadithComingSoon: "أحاديث يومية ومجموعات قادمة قريباً.",
+        qiblaComingSoon: "اتجاه القبلة والبوصلة قريباً.",
+        moreComingSoon: "المزيد قادم قريباً",
+        newHadith: "حديث جديد",
+        fajrEn: "Fajr",
+        fajrAr: "الفجر",
+        dhuhrEn: "Dhuhr",
+        dhuhrAr: "الظهر",
+        asrEn: "Asr",
+        asrAr: "العصر",
+        maghribEn: "Maghrib",
+        maghribAr: "المغرب",
+        ishaEn: "Isha",
+        ishaAr: "العشاء"
+      }
+    };
+
+    // ---------- QURAN DATA (114 SURAH NAMES) ----------
+    const quranSurahs = [
+      { n: 1, en: "Al-Fatihah", ar: "الفاتحة", ayat: 7 },
+      { n: 2, en: "Al-Baqarah", ar: "البقرة", ayat: 286 },
+      { n: 3, en: "Al-Imran", ar: "آل عمران", ayat: 200 },
+      { n: 4, en: "An-Nisa", ar: "النساء", ayat: 176 },
+      { n: 5, en: "Al-Ma'idah", ar: "المائدة", ayat: 120 },
+      { n: 6, en: "Al-An'am", ar: "الأنعام", ayat: 165 },
+      { n: 7, en: "Al-A'raf", ar: "الأعراف", ayat: 206 },
+      { n: 8, en: "Al-Anfal", ar: "الأنفال", ayat: 75 },
+      { n: 9, en: "At-Tawbah", ar: "التوبة", ayat: 129 },
+      { n: 10, en: "Yunus", ar: "يونس", ayat: 109 },
+      { n: 11, en: "Hud", ar: "هود", ayat: 123 },
+      { n: 12, en: "Yusuf", ar: "يوسف", ayat: 111 },
+      { n: 13, en: "Ar-Ra'd", ar: "الرعد", ayat: 43 },
+      { n: 14, en: "Ibrahim", ar: "إبراهيم", ayat: 52 },
+      { n: 15, en: "Al-Hijr", ar: "الحجر", ayat: 99 },
+      { n: 16, en: "An-Nahl", ar: "النحل", ayat: 128 },
+      { n: 17, en: "Al-Isra", ar: "الإسراء", ayat: 111 },
+      { n: 18, en: "Al-Kahf", ar: "الكهف", ayat: 110 },
+      { n: 19, en: "Maryam", ar: "مريم", ayat: 98 },
+      { n: 20, en: "Ta-Ha", ar: "طه", ayat: 135 },
+      { n: 21, en: "Al-Anbiya", ar: "الأنبياء", ayat: 112 },
+      { n: 22, en: "Al-Hajj", ar: "الحج", ayat: 78 },
+      { n: 23, en: "Al-Mu'minun", ar: "المؤمنون", ayat: 118 },
+      { n: 24, en: "An-Nur", ar: "النور", ayat: 64 },
+      { n: 25, en: "Al-Furqan", ar: "الفرقان", ayat: 77 },
+      { n: 26, en: "Ash-Shu'ara", ar: "الشعراء", ayat: 227 },
+      { n: 27, en: "An-Naml", ar: "النمل", ayat: 93 },
+      { n: 28, en: "Al-Qasas", ar: "القصص", ayat: 88 },
+      { n: 29, en: "Al-Ankabut", ar: "العنكبوت", ayat: 69 },
+      { n: 30, en: "Ar-Rum", ar: "الروم", ayat: 60 },
+      { n: 31, en: "Luqman", ar: "لقمان", ayat: 34 },
+      { n: 32, en: "As-Sajdah", ar: "السجدة", ayat: 30 },
+      { n: 33, en: "Al-Ahzab", ar: "الأحزاب", ayat: 73 },
+      { n: 34, en: "Saba", ar: "سبأ", ayat: 54 },
+      { n: 35, en: "Fatir", ar: "فاطر", ayat: 45 },
+      { n: 36, en: "Ya-Sin", ar: "يس", ayat: 83 },
+      { n: 37, en: "As-Saffat", ar: "الصافات", ayat: 182 },
+      { n: 38, en: "Sad", ar: "ص", ayat: 88 },
+      { n: 39, en: "Az-Zumar", ar: "الزمر", ayat: 75 },
+      { n: 40, en: "Ghafir", ar: "غافر", ayat: 85 },
+      { n: 41, en: "Fussilat", ar: "فصلت", ayat: 54 },
+      { n: 42, en: "Ash-Shura", ar: "الشورى", ayat: 53 },
+      { n: 43, en: "Az-Zukhruf", ar: "الزخرف", ayat: 89 },
+      { n: 44, en: "Ad-Dukhan", ar: "الدخان", ayat: 59 },
+      { n: 45, en: "Al-Jathiyah", ar: "الجاثية", ayat: 37 },
+      { n: 46, en: "Al-Ahqaf", ar: "الأحقاف", ayat: 35 },
+      { n: 47, en: "Muhammad", ar: "محمد", ayat: 38 },
+      { n: 48, en: "Al-Fath", ar: "الفتح", ayat: 29 },
+      { n: 49, en: "Al-Hujurat", ar: "الحجرات", ayat: 18 },
+      { n: 50, en: "Qaf", ar: "ق", ayat: 45 },
+      { n: 51, en: "Adh-Dhariyat", ar: "الذاريات", ayat: 60 },
+      { n: 52, en: "At-Tur", ar: "الطور", ayat: 49 },
+      { n: 53, en: "An-Najm", ar: "النجم", ayat: 62 },
+      { n: 54, en: "Al-Qamar", ar: "القمر", ayat: 55 },
+      { n: 55, en: "Ar-Rahman", ar: "الرحمن", ayat: 78 },
+      { n: 56, en: "Al-Waqi'ah", ar: "الواقعة", ayat: 96 },
+      { n: 57, en: "Al-Hadid", ar: "الحديد", ayat: 29 },
+      { n: 58, en: "Al-Mujadila", ar: "المجادلة", ayat: 22 },
+      { n: 59, en: "Al-Hashr", ar: "الحشر", ayat: 24 },
+      { n: 60, en: "Al-Mumtahanah", ar: "الممتحنة", ayat: 13 },
+      { n: 61, en: "As-Saff", ar: "الصف", ayat: 14 },
+      { n: 62, en: "Al-Jumu'ah", ar: "الجمعة", ayat: 11 },
+      { n: 63, en: "Al-Munafiqun", ar: "المنافقون", ayat: 11 },
+      { n: 64, en: "At-Taghabun", ar: "التغابن", ayat: 18 },
+      { n: 65, en: "At-Talaq", ar: "الطلاق", ayat: 12 },
+      { n: 66, en: "At-Tahrim", ar: "التحريم", ayat: 12 },
+      { n: 67, en: "Al-Mulk", ar: "الملك", ayat: 30 },
+      { n: 68, en: "Al-Qalam", ar: "القلم", ayat: 52 },
+      { n: 69, en: "Al-Haqqah", ar: "الحاقة", ayat: 52 },
+      { n: 70, en: "Al-Ma'arij", ar: "المعارج", ayat: 44 },
+      { n: 71, en: "Nuh", ar: "نوح", ayat: 28 },
+      { n: 72, en: "Al-Jinn", ar: "الجن", ayat: 28 },
+      { n: 73, en: "Al-Muzzammil", ar: "المزمل", ayat: 20 },
+      { n: 74, en: "Al-Muddaththir", ar: "المدثر", ayat: 56 },
+      { n: 75, en: "Al-Qiyamah", ar: "القيامة", ayat: 40 },
+      { n: 76, en: "Al-Insan", ar: "الإنسان", ayat: 31 },
+      { n: 77, en: "Al-Mursalat", ar: "المرسلات", ayat: 50 },
+      { n: 78, en: "An-Naba", ar: "النبأ", ayat: 40 },
+      { n: 79, en: "An-Nazi'at", ar: "النازعات", ayat: 46 },
+      { n: 80, en: "Abasa", ar: "عبس", ayat: 42 },
+      { n: 81, en: "At-Takwir", ar: "التكوير", ayat: 29 },
+      { n: 82, en: "Al-Infitar", ar: "الانفطار", ayat: 19 },
+      { n: 83, en: "Al-Mutaffifin", ar: "المطففين", ayat: 36 },
+      { n: 84, en: "Al-Inshiqaq", ar: "الانشقاق", ayat: 25 },
+      { n: 85, en: "Al-Buruj", ar: "البروج", ayat: 22 },
+      { n: 86, en: "At-Tariq", ar: "الطارق", ayat: 17 },
+      { n: 87, en: "Al-A'la", ar: "الأعلى", ayat: 19 },
+      { n: 88, en: "Al-Ghashiyah", ar: "الغاشية", ayat: 26 },
+      { n: 89, en: "Al-Fajr", ar: "الفجر", ayat: 30 },
+      { n: 90, en: "Al-Balad", ar: "البلد", ayat: 20 },
+      { n: 91, en: "Ash-Shams", ar: "الشمس", ayat: 15 },
+      { n: 92, en: "Al-Layl", ar: "الليل", ayat: 21 },
+      { n: 93, en: "Ad-Duha", ar: "الضحى", ayat: 11 },
+      { n: 94, en: "Ash-Sharh", ar: "الشرح", ayat: 8 },
+      { n: 95, en: "At-Tin", ar: "التين", ayat: 8 },
+      { n: 96, en: "Al-Alaq", ar: "العلق", ayat: 19 },
+      { n: 97, en: "Al-Qadr", ar: "القدر", ayat: 5 },
+      { n: 98, en: "Al-Bayyinah", ar: "البينة", ayat: 8 },
+      { n: 99, en: "Az-Zalzalah", ar: "الزلزلة", ayat: 8 },
+      { n: 100, en: "Al-Adiyat", ar: "العاديات", ayat: 11 },
+      { n: 101, en: "Al-Qari'ah", ar: "القارعة", ayat: 11 },
+      { n: 102, en: "At-Takathur", ar: "التكاثر", ayat: 8 },
+      { n: 103, en: "Al-Asr", ar: "العصر", ayat: 3 },
+      { n: 104, en: "Al-Humazah", ar: "الهمزة", ayat: 9 },
+      { n: 105, en: "Al-Fil", ar: "الفيل", ayat: 5 },
+      { n: 106, en: "Quraysh", ar: "قريش", ayat: 4 },
+      { n: 107, en: "Al-Ma'un", ar: "الماعون", ayat: 7 },
+      { n: 108, en: "Al-Kawthar", ar: "الكوثر", ayat: 3 },
+      { n: 109, en: "Al-Kafirun", ar: "الكافرون", ayat: 6 },
+      { n: 110, en: "An-Nasr", ar: "النصر", ayat: 3 },
+      { n: 111, en: "Al-Masad", ar: "المسد", ayat: 5 },
+      { n: 112, en: "Al-Ikhlas", ar: "الإخلاص", ayat: 4 },
+      { n: 113, en: "Al-Falaq", ar: "الفلق", ayat: 5 },
+      { n: 114, en: "An-Nas", ar: "الناس", ayat: 6 }
+    ];
+
+    // ---------- HADITH DATA (SIMPLE RANDOM SET) ----------
+    const hadiths = [
+      {
+        ar: "قال رسول الله ﷺ: «إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى»",
+        en: "The Messenger of Allah ﷺ said: \"Actions are but by intentions, and every man shall have only that which he intended.\"",
+        ref: "Sahih al-Bukhari & Muslim"
+      },
+      {
+        ar: "قال رسول الله ﷺ: «الدين النصيحة»",
+        en: "The Messenger of Allah ﷺ said: \"Religion is sincere advice.\"",
+        ref: "Sahih Muslim"
+      },
+      {
+        ar: "قال رسول الله ﷺ: «لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه»",
+        en: "The Messenger of Allah ﷺ said: \"None of you truly believes until he loves for his brother what he loves for himself.\"",
+        ref: "Sahih al-Bukhari & Muslim"
+      },
+      {
+        ar: "قال رسول الله ﷺ: «اتق الله حيثما كنت، وأتبع السيئة الحسنة تمحها، وخالق الناس بخلق حسن»",
+        en: "The Messenger of Allah ﷺ said: \"Fear Allah wherever you are, follow a bad deed with a good one to erase it, and treat people with good manners.\"",
+        ref: "Jami' at-Tirmidhi"
+      }
+    ];
+
+    // ---------- INIT ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      initDate();
+      initPrayerTimes();
+      initLanguage();
+      initNavigation();
+      initTasbeeh();
+      initQuranList();
+      initHadith();
+      initCompass();
+      startNextPrayerCountdown();
+    });
+
+    // ---------- DATE ----------
+    function initDate() {
+      const dateEl = document.getElementById("today-date");
+      const now = new Date();
+      const options = { weekday: "long", day: "numeric", month: "short" };
+      dateEl.textContent = now.toLocaleDateString(
+        currentLang === "ar" ? "ar-SA" : "en-US",
+        options
+      );
+    }
+
+    // ---------- PRAYER TIMES ----------
+    function initPrayerTimes() {
+      document.getElementById("time-fajr").textContent = prayerTimesToday.fajr;
+      document.getElementById("time-dhuhr").textContent = prayerTimesToday.dhuhr;
+      document.getElementById("time-asr").textContent = prayerTimesToday.asr;
+      document.getElementById("time-maghrib").textContent = prayerTimesToday.maghrib;
+      document.getElementById("time-isha").textContent = prayerTimesToday.isha;
+    }
+
+    function timeToDate(timeStr) {
+      const [h, m] = timeStr.split(":").map(Number);
+      const d = new Date();
+      d.setHours(h, m, 0, 0);
+      return d;
+    }
+
+    function getNextPrayer() {
+      const now = new Date();
+      const order = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
+      for (const key of order) {
+        const t = timeToDate(prayerTimesToday[key]);
+        if (t > now) {
+          return { key, time: t, labelKey: key };
+        }
+      }
+      const t = timeToDate(prayerTimesToday.fajr);
+      t.setDate(t.getDate() + 1);
+      return { key: "fajr", time: t, labelKey: "fajr" };
+    }
+
+    function startNextPrayerCountdown() {
+      if (countdownInterval) clearInterval(countdownInterval);
+
+      function update() {
+        const next = getNextPrayer();
+        const now = new Date();
+        const diffMs = next.time - now;
+        const totalSec = Math.max(0, Math.floor(diffMs / 1000));
+        const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+        const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+        const s = String(totalSec % 60).padStart(2, "0");
+        const countdownStr = `${h}:${m}:${s}`;
+
+        const labelEnKey = next.labelKey + "En";
+        const labelArKey = next.labelKey + "Ar";
+
+        const labelEn = translations[currentLang][labelEnKey] || next.labelKey;
+        const labelAr = translations[currentLang][labelArKey] || "";
+
+        document.getElementById("next-prayer-name").textContent = labelAr || labelEn;
+        document.getElementById("next-prayer-time").textContent = prayerTimesToday[next.key];
+        document.getElementById("next-prayer-countdown").textContent = countdownStr;
+
+        document.getElementById("next-prayer-name-card").textContent = labelAr || labelEn;
+        document.getElementById("next-prayer-time-card").textContent = prayerTimesToday[next.key];
+        document.getElementById("next-prayer-countdown-card").textContent = countdownStr;
+
+        highlightNextCard(next.key);
+      }
+
+      update();
+      countdownInterval = setInterval(update, 1000);
+    }
+
+    function highlightNextCard(nextKey) {
+      const ids = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
+      ids.forEach((k) => {
+        const card = document.getElementById("card-" + k);
+        if (!card) return;
+        if (k === nextKey) {
+          card.style.border = "2px solid #16a34a";
+          card.classList.add("pulse-next");
+          setTimeout(() => card.classList.remove("pulse-next"), 1200);
+        } else {
+          card.style.border = "2px solid transparent";
+        }
+      });
+    }
+
+    // ---------- LANGUAGE ----------
+    function initLanguage() {
+      applyLanguage();
+      setupLanguageToggle();
+    }
+
+    function applyLanguage() {
+      const dict = translations[currentLang];
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+
+      const moreText = dict.moreComingSoon;
+      const moreEl = document.getElementById("settings-more-text");
+      if (moreEl) moreEl.textContent = moreText;
+
+      document.documentElement.lang = currentLang === "ar" ? "ar" : "en";
+
+      document.querySelectorAll(".lang-option").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === currentLang);
+      });
+
+      initDate();
+    }
+
+    function setupLanguageToggle() {
+      const toggle = document.getElementById("language-toggle");
+      if (!toggle) return;
+      toggle.addEventListener("click", (e) => {
+        const btn = e.target.closest(".lang-option");
+        if (!btn) return;
+        const lang = btn.dataset.lang;
+        if (!lang || lang === currentLang) return;
+        currentLang = lang;
+        localStorage.setItem("salaty_lang", currentLang);
+        applyLanguage();
+      });
+    }
+
+    // ---------- NAVIGATION ----------
+    function initNavigation() {
+      document.querySelectorAll("[data-screen-target]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const target = el.getAttribute("data-screen-target");
+          if (!target) return;
+          setActiveScreen(target);
+          setActiveNav(target);
+        });
+      });
+    }
+
+    function setActiveScreen(screenId) {
+      document.querySelectorAll(".screen").forEach((s) => {
+        const isActive = s.id === screenId;
+        s.classList.toggle("active-screen", isActive);
+        if (isActive) {
+          s.classList.add("slide-in");
+          setTimeout(() => s.classList.remove("slide-in"), 350);
+        }
+      });
+    }
+
+    function setActiveNav(screenId) {
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        const target = btn.getAttribute("data-screen-target");
+        btn.classList.toggle("active", target === screenId);
+      });
+    }
+
+    // ---------- TASBEEH ----------
+    function initTasbeeh() {
+      const countEl = document.getElementById("tasbeeh-count");
+      const tapBtn = document.getElementById("tasbeeh-tap");
+      const resetBtn = document.getElementById("tasbeeh-reset");
+      const wrapper = document.getElementById("tasbeeh-wrapper");
+
+      if (!countEl || !tapBtn || !resetBtn || !wrapper) return;
+
+      let count = 0;
+
+      tapBtn.addEventListener("click", () => {
+        count++;
+        countEl.textContent = count;
+        if ([33, 66, 99, 100].includes(count)) {
+          triggerTasbeehCelebration(wrapper);
+          tryVibrate();
+        }
+      });
+
+      resetBtn.addEventListener("click", () => {
+        count = 0;
+        countEl.textContent = count;
+      });
+    }
+
+    function triggerTasbeehCelebration(container) {
+      const rect = container.getBoundingClientRect();
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+
+      for (let i = 0; i < 30; i++) {
+        const dot = document.createElement("div");
+        dot.className = "celebration-dot";
+        const angle = (Math.PI * 2 * i) / 30;
+        const distance = 40 + Math.random() * 25;
+        const dx = Math.cos(angle) * distance;
+        const dy = Math.sin(angle) * distance;
+        dot.style.left = centerX + "px";
+        dot.style.top = centerY + "px";
+        dot.style.setProperty("--dx", dx + "px");
+        dot.style.setProperty("--dy", dy + "px");
+        container.appendChild(dot);
+        setTimeout(() => dot.remove(), 800);
+      }
+    }
+
+    function tryVibrate() {
+      if (navigator.vibrate) {
+        navigator.vibrate([80, 40, 80]);
+      }
+    }
+
+    // ---------- QURAN LIST ----------
+    function initQuranList() {
+      const listEl = document.getElementById("quran-list");
+      if (!listEl) return;
+      listEl.innerHTML = "";
+      quranSurahs.forEach((s) => {
+        const item = document.createElement("div");
+        item.className = "surah-item";
+        item.innerHTML = `
+          <div class="surah-left">
+            <div class="surah-number">${s.n}</div>
+            <div class="surah-names">
+              <div class="surah-en">${s.en}</div>
+              <div class="surah-ar">${s.ar}</div>
+            </div>
+          </div>
+          <div class="surah-right">${s.ayat} ayat</div>
+        `;
+        listEl.appendChild(item);
+      });
+    }
+
+    // ---------- HADITH ----------
+    function initHadith() {
+      const refreshBtn = document.getElementById("hadith-refresh");
+      if (refreshBtn) {
+        refreshBtn.addEventListener("click", () => {
+          loadRandomHadith();
+        });
+      }
+      loadRandomHadith();
+    }
+
+    function loadRandomHadith() {
+      const h = hadiths[Math.floor(Math.random() * hadiths.length)];
+      const arEl = document.getElementById("hadith-ar");
+      const enEl = document.getElementById("hadith-en");
+      const refEl = document.getElementById("hadith-ref");
+      if (!h || !arEl || !enEl || !refEl) return;
+      arEl.textContent = h.ar;
+      enEl.textContent = h.en;
+      refEl.textContent = h.ref;
+    }
+
+    // ---------- COMPASS / QIBLA ----------
+    let compassEnabled = false;
+
+    function initCompass() {
+      const btn = document.getElementById("compass-permission-btn");
+      const statusEl = document.getElementById("compass-status");
+      const arrow = document.getElementById("compass-arrow");
+
+      if (!btn || !statusEl || !arrow) return;
+
+      btn.addEventListener("click", async () => {
+        if (typeof DeviceOrientationEvent !== "undefined" &&
+            typeof DeviceOrientationEvent.requestPermission === "function") {
+          try {
+            const response = await DeviceOrientationEvent.requestPermission();
+            if (response === "granted") {
+              enableCompass(arrow, statusEl);
+            } else {
+              statusEl.textContent = "Permission denied. Please enable motion access in settings.";
+            }
+          } catch (e) {
+            statusEl.textContent = "Unable to request motion permission.";
+          }
+        } else if (typeof DeviceOrientationEvent !== "undefined") {
+          enableCompass(arrow, statusEl);
+        } else {
+          statusEl.textContent = "Compass not supported on this device.";
+        }
+      });
+    }
+
+    function enableCompass(arrow, statusEl) {
+      if (compassEnabled) return;
+      compassEnabled = true;
+      statusEl.textContent = "Move your phone to align with Qibla direction.";
+      window.addEventListener("deviceorientation", (event) => {
+        const alpha = event.alpha;
+        if (alpha == null) return;
+        const heading = 360 - alpha;
+        const qiblaBearing = 0; // simplified: assume north for now
+        const rotation = heading - qiblaBearing;
+        arrow.style.transform = `translate(-50%, -100%) rotate(${rotation}deg)`;
+      });
+    }
+  </script>
+</body>
+</html>
